@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#160d2b">
+<title>Choose a Number 💗</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;
+    background:radial-gradient(circle at top,#54236d 0,#21133d 45%,#100b20 100%);
+    display:flex;justify-content:center;padding:26px 14px}
+  .app{width:min(100%,520px);text-align:center}
+  .tag{display:inline-block;padding:7px 13px;border:1px solid #ffffff35;border-radius:999px;
+    color:#ffd9ee;font-size:12px;letter-spacing:1.5px}
+  h1{font-size:clamp(30px,8vw,44px);margin:14px 0 6px}
+  .sub{color:#e4d6f2;margin:0 auto 22px;max-width:360px;line-height:1.5}
+  .panel{background:#ffffff12;border:1px solid #ffffff25;border-radius:24px;padding:18px;
+    box-shadow:0 18px 55px #0005;backdrop-filter:blur(8px)}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .num{border:1px solid #ffffff35;background:#ffffff12;color:white;border-radius:15px;
+    min-height:57px;font-size:20px;font-weight:750;cursor:pointer;transition:transform .16s,background .16s,box-shadow .16s}
+  .num:active{transform:scale(.92)}
+  .num.selected{background:linear-gradient(135deg,#ff5ca8,#a855f7);border-color:#ffc1e0;
+    box-shadow:0 0 22px #ff5ca877;transform:translateY(-2px)}
+  .reveal{margin-top:18px;min-height:178px;display:flex;flex-direction:column;justify-content:center;
+    align-items:center;padding:18px;border-radius:20px;background:#120b24a8;border:1px solid #ffffff20}
+  .small{font-size:12px;color:#ffc7e3;letter-spacing:1.5px;text-transform:uppercase}
+  #question{font-size:clamp(19px,5vw,25px);line-height:1.35;font-weight:700;margin:12px 0}
+  .actions{display:flex;gap:10px;width:100%;margin-top:10px}
+  .action{flex:1;border:0;border-radius:14px;padding:13px 10px;font-size:15px;font-weight:700;cursor:pointer}
+  .copy{background:#ff6caf;color:#260d24}.reset{background:#ffffff18;color:white;border:1px solid #ffffff30}
+  .hint{font-size:13px;color:#d6c9e4;line-height:1.5;margin:17px 5px 0}
+  .heart{display:inline-block;animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{transform:scale(1.25)}}
+  .pop{animation:pop .35s ease}
+  @keyframes pop{0%{opacity:0;transform:scale(.86) translateY(8px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+  footer{color:#b9a9cb;font-size:12px;margin-top:18px}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="tag">A LITTLE GAME FOR TWO</div>
+  <h1>Choose a Number <span class="heart">💗</span></h1>
+  <p class="sub">Pick any number from 1 to 20. Your number reveals a question. Answer honestly, then ask the other person!</p>
+  <section class="panel">
+    <div class="grid" id="grid" aria-label="Choose a number"></div>
+    <div class="reveal" aria-live="polite">
+      <div class="small" id="label">Your question is waiting…</div>
+      <div id="question">Choose a number above ✨</div>
+      <div class="actions">
+        <button class="action copy" id="copy" disabled>Copy question</button>
+        <button class="action reset" id="again">Choose again</button>
+      </div>
+    </div>
+  </section>
+  <p class="hint">✨ Rule: no one-word answers! Explain your answer, then let the other person choose a number for you.</p>
+  <footer>Made for a fun conversation • Be kind and respect each other's answers 💕</footer>
+</main>
+<script>
+const questions = [
+"What's your first impression of me?",
+"What's one thing that makes you smile instantly?",
+"What's your biggest dream?",
+"What is something you've never told me?",
+"What's your funniest childhood memory?",
+"What makes you trust someone?",
+"What's one thing you're looking forward to?",
+"What quality do you admire most in a person?",
+"If we could travel anywhere, where would you choose?",
+"What's a favourite memory from a conversation we've had?",
+"What makes you feel appreciated?",
+"What's something new you'd love to learn?",
+"What does a healthy relationship mean to you?",
+"What's one fun thing we should try together someday?",
+"What's one question you've wanted to ask me?",
+"What makes a conversation unforgettable?",
+"What's something that made you happy recently?",
+"What is one value you would never compromise on?",
+"Describe me in three words.",
+"What's one thing you'd like to know about me?"
+];
+const grid=document.getElementById('grid');
+const q=document.getElementById('question');
+const label=document.getElementById('label');
+const copy=document.getElementById('copy');
+let selected=0;
+questions.forEach((_,i)=>{
+  const b=document.createElement('button');
+  b.className='num'; b.textContent=i+1; b.type='button';
+  b.setAttribute('aria-label','Choose number '+(i+1));
+  b.addEventListener('click',()=>{
+    selected=i+1;
+    document.querySelectorAll('.num').forEach(x=>x.classList.remove('selected'));
+    b.classList.add('selected');
+    label.textContent='Question '+selected;
+    q.classList.remove('pop'); void q.offsetWidth; q.textContent=questions[i]; q.classList.add('pop');
+    copy.disabled=false;
+  });
+  grid.appendChild(b);
+});
+copy.addEventListener('click',async()=>{
+  if(!selected)return;
+  const text=questions[selected-1];
+  try{
+    await navigator.clipboard.writeText(text);
+    copy.textContent='Copied! ✓';
+  }catch(e){
+    const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();
+    document.execCommand('copy');t.remove();copy.textContent='Copied! ✓';
+  }
+  setTimeout(()=>copy.textContent='Copy question',1400);
+});
+document.getElementById('again').addEventListener('click',()=>{
+  selected=0;document.querySelectorAll('.num').forEach(x=>x.classList.remove('selected'));
+  label.textContent='Your question is waiting…';q.textContent='Choose a number above ✨';
+  copy.disabled=true;copy.textContent='Copy question';
+});
+</script>
+</body>
+</html>
